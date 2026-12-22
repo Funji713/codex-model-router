@@ -49,7 +49,7 @@ Check model and reasoning availability on the current host. Use the automatic se
 | --- | --- | --- | --- |
 | `gpt-6.1-terra` | Mechanical and Scoped | Low for mechanical work, Medium for scoped work | Deterministic edits, bounded verification, well-defined scoped code fixes, and visual or computer-use workflows. The routing policy defines when bounded mechanical work uses Medium. |
 | `gpt-6.2-sol` | Workhorse | Medium | Implementation, integration, ordinary debugging, and refactoring. Use High when the policy calls for deeper reasoning. Sol also provides the fallback for Mechanical, Scoped, and Frontier. |
-| `gpt-6.2-astra` | Frontier | High, with automatic XHigh, Max, or Ultra when justified | Complex tasks that meet the scoring or exceptional-complexity gate. The Frontier effort gates apply to Astra and its Sol fallback. |
+| `gpt-6.3-astra` | Frontier | High, with automatic XHigh, Max, or Ultra when justified | Complex tasks that meet the scoring or exceptional-complexity gate. The Frontier effort gates apply to Astra and its Sol fallback. |
 
 Apply the large-but-mechanical and small-but-difficult overrides before escalating.
 
@@ -58,7 +58,7 @@ Apply the large-but-mechanical and small-but-difficult overrides before escalati
 - Treat command errors, missing packages, permissions, bad test setup, and syntax mistakes as execution failures. Fix the execution issue; do not raise model tier or reasoning effort.
 - Before escalating a reasoning failure, first check whether evidence or context is missing. Do not replace missing callers, error traces, schemas, contracts, or tests with deeper reasoning.
 - After two meaningful, evidence-backed attempts at the same reasoning level fail, route one follow-up subtask at an appropriate higher setting. Raise Workhorse Medium to High when it remains suitable; select Astra directly whenever the complexity gate or a documented capability gap justifies it. Prior Sol attempts are an escalation signal, not a prerequisite for Astra. Do not retry unchanged hypotheses indefinitely.
-- De-escalate once the uncertain phase is complete. Architecture analysis can require `gpt-6.2-sol` High or `gpt-6.2-astra`, while implementation against an approved plan generally uses `gpt-6.2-sol` Medium; deterministic cleanup can use `gpt-6.1-terra` Low.
+- De-escalate once the uncertain phase is complete. Architecture analysis can require `gpt-6.2-sol` High or `gpt-6.3-astra`, while implementation against an approved plan generally uses `gpt-6.2-sol` Medium; deterministic cleanup can use `gpt-6.1-terra` Low.
 
 ## Task-Specific Routing
 

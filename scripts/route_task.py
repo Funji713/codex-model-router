@@ -20,7 +20,7 @@ MODEL_PREFERENCES = {
     "Mechanical": ("gpt-6.1-terra", "gpt-6.2-sol"),
     "Scoped": ("gpt-6.1-terra", "gpt-6.2-sol"),
     "Workhorse": ("gpt-6.2-sol",),
-    "Frontier": ("gpt-6.2-astra", "gpt-6.2-sol"),
+    "Frontier": ("gpt-6.3-astra", "gpt-6.2-sol"),
 }
 DEFAULT_MODELS = tuple(dict.fromkeys(model for models in MODEL_PREFERENCES.values() for model in models))
 
@@ -120,7 +120,7 @@ def select_reasoning(task: RouteInput, capability: str, escalating: bool) -> str
             if task.frontier_justified:
                 return "XHigh"
         return "XHigh" if score >= FRONTIER_XHIGH_MIN_SCORE else "High"
-    if task.explicit_model in ("gpt-6.2-astra", "gpt-6-astra"):
+    if task.explicit_model in ("gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra"):
         return "High"
     if capability == "Scoped":
         return "Medium"
@@ -224,7 +224,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--frontier-evidence", default="", help="exceptional complexity or capability-gap rationale for --frontier-justified")
     parser.add_argument("--explicit-model", help="user-selected model; must be available on this host")
     parser.add_argument("--explicit-reasoning", choices=EFFORTS, help="user-selected effort; overrides automatic defaults")
-    parser.add_argument("--supported-reasoning", type=json.loads, help='host reasoning map, e.g. {"gpt-6.2-astra":["High","XHigh"]}')
+    parser.add_argument("--supported-reasoning", type=json.loads, help='host reasoning map, e.g. {"gpt-6.3-astra":["High","XHigh"]}')
     parser.add_argument("--self-test", action="store_true")
     return parser.parse_args()
 
@@ -247,45 +247,45 @@ def run_self_test() -> None:
         ("score 11", replace(workhorse_high_boundary, scope=1), "Workhorse", "gpt-6.2-sol", "Medium"),
         ("score 12", workhorse_high_boundary, "Workhorse", "gpt-6.2-sol", "High"),
         ("score 14", replace(boundary, scope=1), "Workhorse", "gpt-6.2-sol", "High"),
-        ("score 15 direct", boundary, "Frontier", "gpt-6.2-astra", "High"),
-        ("ambiguity gate", replace(boundary, ambiguity=3, dependencies=2), "Frontier", "gpt-6.2-astra", "High"),
+        ("score 15 direct", boundary, "Frontier", "gpt-6.3-astra", "High"),
+        ("ambiguity gate", replace(boundary, ambiguity=3, dependencies=2), "Frontier", "gpt-6.3-astra", "High"),
         ("score 15 without Frontier reasoning", replace(boundary, scope=3, reasoning=2), "Workhorse", "gpt-6.2-sol", "High"),
         ("score 15 without Frontier ambiguity or dependencies", replace(boundary, scope=3, dependencies=2), "Workhorse", "gpt-6.2-sol", "High"),
         ("high score low reasoning", RouteInput(4, 2, 4, 4, 4, 4), "Workhorse", "gpt-6.2-sol", "High"),
         ("high score bounded contracts", RouteInput(4, 4, 2, 2, 4, 4), "Workhorse", "gpt-6.2-sol", "High"),
-        ("score 16", replace(xhigh_boundary, scope=2), "Frontier", "gpt-6.2-astra", "High"),
-        ("score 16 with reasoning 4", replace(boundary, reasoning=4), "Frontier", "gpt-6.2-astra", "High"),
-        ("score 17", xhigh_boundary, "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("score 18", replace(max_boundary, risk=2), "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("score 19", max_boundary, "Frontier", "gpt-6.2-astra", "Max"),
-        ("score 20", replace(ultra_boundary, scope=3), "Frontier", "gpt-6.2-astra", "Max"),
-        ("score 21", ultra_boundary, "Frontier", "gpt-6.2-astra", "Ultra"),
-        ("score 23 with reasoning 3", RouteInput(4, 3, 4, 4, 4, 4), "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("max score", RouteInput(4, 4, 4, 4, 4, 4), "Frontier", "gpt-6.2-astra", "Ultra"),
-        ("Ultra needs ambiguity", replace(ultra_boundary, ambiguity=2, dependencies=4), "Frontier", "gpt-6.2-astra", "Max"),
-        ("Ultra needs dependencies", replace(ultra_boundary, ambiguity=4, dependencies=2), "Frontier", "gpt-6.2-astra", "Max"),
-        ("Max needs ambiguity or dependencies", replace(exceptional, scope=4, risk=4, context=4), "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("small exceptional", exceptional, "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("small exceptional with reasoning 3", replace(exceptional, reasoning=3), "Frontier", "gpt-6.2-astra", "High"),
+        ("score 16", replace(xhigh_boundary, scope=2), "Frontier", "gpt-6.3-astra", "High"),
+        ("score 16 with reasoning 4", replace(boundary, reasoning=4), "Frontier", "gpt-6.3-astra", "High"),
+        ("score 17", xhigh_boundary, "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("score 18", replace(max_boundary, risk=2), "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("score 19", max_boundary, "Frontier", "gpt-6.3-astra", "Max"),
+        ("score 20", replace(ultra_boundary, scope=3), "Frontier", "gpt-6.3-astra", "Max"),
+        ("score 21", ultra_boundary, "Frontier", "gpt-6.3-astra", "Ultra"),
+        ("score 23 with reasoning 3", RouteInput(4, 3, 4, 4, 4, 4), "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("max score", RouteInput(4, 4, 4, 4, 4, 4), "Frontier", "gpt-6.3-astra", "Ultra"),
+        ("Ultra needs ambiguity", replace(ultra_boundary, ambiguity=2, dependencies=4), "Frontier", "gpt-6.3-astra", "Max"),
+        ("Ultra needs dependencies", replace(ultra_boundary, ambiguity=4, dependencies=2), "Frontier", "gpt-6.3-astra", "Max"),
+        ("Max needs ambiguity or dependencies", replace(exceptional, scope=4, risk=4, context=4), "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("small exceptional", exceptional, "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("small exceptional with reasoning 3", replace(exceptional, reasoning=3), "Frontier", "gpt-6.3-astra", "High"),
         ("small difficult needs Frontier evidence", replace(exceptional, frontier_justified=False, small_difficult=True), "Workhorse", "gpt-6.2-sol", "High"),
-        ("small difficult preserves Astra", replace(boundary, small_difficult=True), "Frontier", "gpt-6.2-astra", "High"),
+        ("small difficult preserves Astra", replace(boundary, small_difficult=True), "Frontier", "gpt-6.3-astra", "High"),
         ("ordinary difficult", replace(ordinary, small_difficult=True), "Workhorse", "gpt-6.2-sol", "High"),
         ("mechanical override", replace(ultra_boundary, large_mechanical=True), "Mechanical", "gpt-6.1-terra", "Low"),
         ("settled plan", replace(ultra_boundary, phase="implementation", settled_plan=True), "Workhorse", "gpt-6.2-sol", "Medium"),
-        ("hard implementation", replace(ultra_boundary, phase="implementation"), "Frontier", "gpt-6.2-astra", "Ultra"),
+        ("hard implementation", replace(ultra_boundary, phase="implementation"), "Frontier", "gpt-6.3-astra", "Ultra"),
         ("bounded verification", replace(ordinary, phase="verification", bounded_verification=True), "Mechanical", "gpt-6.1-terra", "Medium"),
         ("bounded verification after hard analysis", replace(ultra_boundary, phase="verification", bounded_verification=True), "Mechanical", "gpt-6.1-terra", "Medium"),
         ("workhorse failures", replace(ordinary, reasoning_failures=2), "Workhorse", "gpt-6.2-sol", "High"),
         ("mechanical failures", RouteInput(0, 0, 0, 0, 0, 0, reasoning_failures=2), "Workhorse", "gpt-6.2-sol", "High"),
         ("environment failure", replace(ordinary, reasoning_failures=2, execution_failure=True), "Workhorse", "gpt-6.2-sol", "Medium"),
         ("missing context", replace(ordinary, reasoning_failures=2, missing_context=True), "Workhorse", "gpt-6.2-sol", "Medium"),
-        ("explicit Astra", replace(ordinary, explicit_model="gpt-6.2-astra"), "Workhorse", "gpt-6.2-astra", "High"),
-        ("explicit Astra on mechanical", RouteInput(0, 0, 0, 0, 0, 0, explicit_model="gpt-6.2-astra"), "Mechanical", "gpt-6.2-astra", "High"),
+        ("explicit Astra", replace(ordinary, explicit_model="gpt-6.3-astra"), "Workhorse", "gpt-6.3-astra", "High"),
+        ("explicit Astra on mechanical", RouteInput(0, 0, 0, 0, 0, 0, explicit_model="gpt-6.3-astra"), "Mechanical", "gpt-6.3-astra", "High"),
         ("small high reasoning", RouteInput(0, 4, 0, 0, 0, 0), "Workhorse", "gpt-6.2-sol", "High"),
         ("mechanical settled plan", replace(boundary, large_mechanical=True, phase="implementation", settled_plan=True), "Mechanical", "gpt-6.1-terra", "Low"),
         ("evidence without hard reasoning", replace(ordinary, frontier_justified=True, frontier_evidence="multiple services but a known contract"), "Workhorse", "gpt-6.2-sol", "Medium"),
-        ("explicit effort", replace(boundary, explicit_reasoning="XHigh"), "Frontier", "gpt-6.2-astra", "XHigh"),
-        ("explicit lower effort", replace(ultra_boundary, explicit_reasoning="Low", supported_reasoning={"gpt-6.2-astra": ("Low",)}), "Frontier", "gpt-6.2-astra", "Low"),
+        ("explicit effort", replace(boundary, explicit_reasoning="XHigh"), "Frontier", "gpt-6.3-astra", "XHigh"),
+        ("explicit lower effort", replace(ultra_boundary, explicit_reasoning="Low", supported_reasoning={"gpt-6.3-astra": ("Low",)}), "Frontier", "gpt-6.3-astra", "Low"),
         ("explicit higher effort", replace(ordinary, explicit_reasoning="Ultra", supported_reasoning={"gpt-6.2-sol": ("Ultra",)}), "Workhorse", "gpt-6.2-sol", "Ultra"),
         ("explicit model and effort at Frontier cutoff", replace(boundary, explicit_model="gpt-6.1-terra", explicit_reasoning="Medium"), "Frontier", "gpt-6.1-terra", "Medium"),
         ("Astra fallback", replace(boundary, available_models=("gpt-6.2-sol",)), "Frontier", "gpt-6.2-sol", "High"),
@@ -304,7 +304,7 @@ def run_self_test() -> None:
         assert result["mode"] == "subtask", (label, result)
         count += 1
     retired_models = (
-        "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
+        "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
         "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5",
     )
     for task in (RouteInput(0, 0, 0, 0, 0, 0), replace(ordinary, scoped_task=True), ordinary, boundary):
@@ -317,7 +317,7 @@ def run_self_test() -> None:
         override = replace(ordinary, explicit_model=model)
         result = route_task(override)
         assert result["mode"] == "blocked" and result["recommended_model"] is None, result
-        effort = "High" if model == "gpt-6-astra" else "Medium"
+        effort = "High" if model.endswith("-astra") else "Medium"
         result = route_task(replace(
             override, available_models=retired_models, supported_reasoning={model: (effort,)},
         ))
@@ -334,19 +334,19 @@ def run_self_test() -> None:
         result = route_task(task)
         assert result["mode"] == "unavailable" and result["action"] == "stop: automatic routing is unavailable", result
         count += 1
-    for task in (replace(ordinary, available_models=()), replace(ordinary, explicit_model="absent"), replace(boundary, supported_reasoning={"gpt-6.2-astra": ("Low",)}), replace(boundary, supported_reasoning={}), replace(boundary, explicit_reasoning="Ultra", supported_reasoning={"gpt-6.2-astra": ("High",)})):
+    for task in (replace(ordinary, available_models=()), replace(ordinary, explicit_model="absent"), replace(boundary, supported_reasoning={"gpt-6.3-astra": ("Low",)}), replace(boundary, supported_reasoning={}), replace(boundary, explicit_reasoning="Ultra", supported_reasoning={"gpt-6.3-astra": ("High",)})):
         result = route_task(task)
         assert result["mode"] == "blocked" and result["action"].startswith("stop:"), result
         count += 1
-    for task in (replace(boundary, technical_execution=False), replace(ordinary, technical_execution=False, explicit_model="gpt-6.2-astra")):
+    for task in (replace(boundary, technical_execution=False), replace(ordinary, technical_execution=False, explicit_model="gpt-6.3-astra")):
         result = route_task(task)
         assert result["mode"] == "skipped" and result["recommended_model"] is None, result
         count += 1
-    verified = route_task(replace(boundary, supported_reasoning={"gpt-6.2-astra": ("High", "XHigh")}))
+    verified = route_task(replace(boundary, supported_reasoning={"gpt-6.3-astra": ("High", "XHigh")}))
     assert verified["mode"] == "subtask" and verified["host_reasoning_verified"] is True, verified
     count += 1
     for task, effort in ((xhigh_boundary, "XHigh"), (max_boundary, "Max"), (ultra_boundary, "Ultra")):
-        for model, models in (("gpt-6.2-astra", DEFAULT_MODELS), ("gpt-6.2-sol", ("gpt-6.2-sol",))):
+        for model, models in (("gpt-6.3-astra", DEFAULT_MODELS), ("gpt-6.2-sol", ("gpt-6.2-sol",))):
             host_cases = (
                 (None, "subtask", False, "spawn"),
                 ({model: ("High", effort)}, "subtask", True, "spawn"),
@@ -360,9 +360,9 @@ def run_self_test() -> None:
                 assert action in result["action"], result
                 count += 1
     blocked = route_task(replace(ultra_boundary, supported_reasoning={
-        "gpt-6.2-astra": ("High",), "gpt-6.2-sol": ("Ultra",),
+        "gpt-6.3-astra": ("High",), "gpt-6.2-sol": ("Ultra",),
     }))
-    assert (blocked["mode"], blocked["recommended_model"], blocked["recommended_reasoning"]) == ("blocked", "gpt-6.2-astra", "Ultra"), blocked
+    assert (blocked["mode"], blocked["recommended_model"], blocked["recommended_reasoning"]) == ("blocked", "gpt-6.3-astra", "Ultra"), blocked
     count += 1
     for task in (replace(ordinary, scope=5), replace(ordinary, reasoning_failures=-1), replace(ordinary, frontier_justified=True), replace(ordinary, large_mechanical=True, small_difficult=True), replace(ordinary, settled_plan=True), replace(ordinary, bounded_verification=True), replace(ordinary, supported_reasoning={"gpt-6.2-sol": ("invalid",)})):
         try:

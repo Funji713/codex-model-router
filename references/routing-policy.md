@@ -23,7 +23,7 @@ Unless the user explicitly chooses a model, select the first available model in 
 | Mechanical | `gpt-6.1-terra`, `gpt-6.2-sol` | Low, or Medium for bounded local reasoning |
 | Scoped | `gpt-6.1-terra`, `gpt-6.2-sol` | Medium for eligible scoped tasks |
 | Workhorse | `gpt-6.2-sol` | Medium, or High at score 12+, reasoning 3+, small difficult work, or two meaningful reasoning failures |
-| Frontier | `gpt-6.2-astra`, `gpt-6.2-sol` | High, XHigh, Max, or Ultra according to the effort gates below |
+| Frontier | `gpt-6.3-astra`, `gpt-6.2-sol` | High, XHigh, Max, or Ultra according to the effort gates below |
 
 Models outside the table require an explicit user choice and host support. Fallbacks preserve the required reasoning effort. The route blocks when the tier has no available model or the selected model lacks the required effort.
 
